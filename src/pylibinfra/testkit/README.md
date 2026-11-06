@@ -124,7 +124,10 @@ ENV-переопределений образов нет тоже. Образ к
 | `POSTGRES_IMAGE` | `postgres:17-alpine` | `5432/tcp`, база/пользователь/пароль `test` |
 | `NATS_IMAGE` | `nats:2.14.6-alpine` | `4222/tcp` |
 | `REDIS_IMAGE` | `redis:7-alpine` | `6379/tcp` |
-| `MINIO_IMAGE` | `minio/minio:RELEASE.2025-01-20T14-49-07Z` | креды в `MinioFixture` |
+| `MINIO_IMAGE` | `pgsty/silo:RELEASE.2026-10-26T00-00-00Z` | `9000/tcp`, креды в `MinioFixture` |
+
+MinIO — образ PGSTY Silo: форк MinIO с теми же S3 API, переменными `MINIO_*`, командой
+`server` и пробами `/minio/health/`.
 
 Требования к окружению для контейнерных helper'ов: доступный Docker-демон, к
 которому подключается testcontainers-python (адрес — `DOCKER_HOST` /

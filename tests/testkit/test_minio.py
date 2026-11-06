@@ -1,7 +1,8 @@
-"""start_minio: живой контейнер, его креды и storagekit.Config к нему."""
+"""start_minio: образ в registry, живой контейнер, его креды и storagekit.Config к нему."""
 
 import pytest
 from docker.errors import NotFound
+from testcontainers.core.docker_client import DockerClient
 
 from pylibinfra.logkit import nop
 from pylibinfra.storagekit import (
@@ -11,10 +12,19 @@ from pylibinfra.storagekit import (
     URL_STYLE_PATH,
 )
 from pylibinfra.storagekit import s3 as s3kit
-from pylibinfra.testkit import MINIO_IMAGE, start_minio
+from pylibinfra.testkit import MINIO_IMAGE, require_docker, start_minio
 from pylibinfra.testkit import minio as testkit_minio
 
 pytestmark = pytest.mark.integration
+
+
+def test_default_image_is_published_in_registry() -> None:
+    # Кеш демона прячет образ, пропавший из registry, — спрашиваем сам registry.
+    require_docker()
+
+    published = DockerClient().client.images.get_registry_data(MINIO_IMAGE)
+
+    assert published.id.startswith("sha256:")
 
 
 async def test_start_minio_yields_endpoint_and_credentials() -> None:

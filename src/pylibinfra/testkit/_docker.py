@@ -9,7 +9,8 @@ from functools import cache
 POSTGRES_IMAGE = "postgres:17-alpine"
 NATS_IMAGE = "nats:2.14.6-alpine"
 REDIS_IMAGE = "redis:7-alpine"
-MINIO_IMAGE = "minio/minio:RELEASE.2025-01-20T14-49-07Z"
+# PGSTY Silo — форк MinIO: те же S3 API, переменные MINIO_*, команда server и пробы /minio/health/.
+MINIO_IMAGE = "pgsty/silo:RELEASE.2026-10-26T00-00-00Z"
 
 
 @cache
