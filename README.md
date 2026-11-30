@@ -38,26 +38,32 @@ FastAPI/gRPC. Библиотека не форкается: потребител
 
 ## Доступ к репозиторию
 
-Репо лежит в собственном Gitea (`git.stit.tech`), не на публичном PyPI. Установка
-из git напрямую через uv/pip по тегу:
-
-```bash
-uv add "pylibinfra @ git+https://git.stit.tech/stit-core/pylibinfra.git@vX.Y.Z"
-```
-
-Для авторизованного доступа — git-аутентификация SSH-ключом или токеном
+Репо лежит в собственном Gitea (`git.stit.tech`), не на публичном PyPI: пакет ставится
+из git по тегу (§ Использование в проекте). Для авторизованного доступа —
+git-аутентификация SSH-ключом или токеном
 (`git config --global url."git@git.stit.tech:".insteadOf "https://git.stit.tech/"`,
 либо `~/.netrc` с токеном для CI). Extras: `[testkit]` (testcontainers/pytest для
 интеграционных тестов консьюмера), `[tgbotkit]` (aiogram), `[grpckit]` (grpcio).
 
 ## Использование в проекте
 
+Пакет — зависимость проекта, а его источник — git-тег в `[tool.uv.sources]`, как в
+`telegram-bot-template`:
+
 ```toml
 # pyproject.toml
 [project]
 dependencies = [
-  "pylibinfra @ git+https://git.stit.tech/stit-core/pylibinfra.git@vX.Y.Z",
+  "pylibinfra[tgbotkit]",  # extras — по нужде проекта
 ]
+
+[dependency-groups]
+dev = [
+  "pylibinfra[testkit]",
+]
+
+[tool.uv.sources]
+pylibinfra = { git = "https://git.stit.tech/stit-core/pylibinfra.git", rev = "vX.Y.Z" }
 ```
 
 `uv lock && uv sync` подтянет. Требуется Python ≥ 3.12.
@@ -323,9 +329,9 @@ minor-релизе. Каждое такое изменение помечает�
 
 Релиз — skill `/release`: `make gate-clean` → bump версии → аннотированный тег с
 release notes (`Breaking` / `Поведение` / `Изменения` / `Гейт`) → push. В проектах
-после релиза:
+после релиза — новый тег в `rev` у `pylibinfra` в `[tool.uv.sources]`, затем:
 ```bash
-uv add "pylibinfra @ git+https://git.stit.tech/stit-core/pylibinfra.git@vX.Y.Z" && uv sync
+uv lock && uv sync
 ```
 
 ## Гейт

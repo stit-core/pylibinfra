@@ -14,7 +14,7 @@
 ## Поддерживаемые версии
 
 Фиксы выходят только для **последнего тега**. Старые minor-версии не патчатся:
-обновление — `uv add "pylibinfra @ git+https://git.stit.tech/stit-core/pylibinfra.git@vX.Y.Z"`,
+обновление — новый тег в `rev` у `pylibinfra` в `[tool.uv.sources]` и `uv lock && uv sync`,
 миграция описана в аннотации тега (`README.md § Версионирование`).
 
 ## Что в скоупе
