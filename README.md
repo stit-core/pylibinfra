@@ -26,7 +26,7 @@ from pylibinfra import healthkit, httpkit, pgkit, testkit
 
 ## Где это в экосистеме
 
-`pylibinfra` — общая Python-lib экосистемы stit (7 форкаемых шаблонов + 2 общие
+`pylibinfra` — общая Python-lib экосистемы stit (8 форкаемых шаблонов + 2 общие
 библиотеки: эта и `golibinfra` для Go-сервисов). Её импортирует
 [`telegram-bot-template`](https://github.com/stit-core/telegram-bot-template)
 (форк `<org>/<bot>`); `httpkit` и `grpckit` рассчитаны и на Python-сервисы на
