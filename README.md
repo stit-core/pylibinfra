@@ -2,10 +2,10 @@
 
 # pylibinfra
 
-### Инфраструктурные Python-kit'ы с observability из коробки
+### Инфраструктурные Python-киты с observability из коробки
 
 Набор переиспользуемых Python-библиотек для сервисов экосистемы stit:
-auth, БД, messaging, кэш, аудит, storage, Telegram-бот. Каждый kit —
+auth, БД, messaging, кэш, аудит, storage, Telegram-бот. Каждый кит —
 `dishka.Provider`, инструментирован OTel, подключается независимо. Импортируется
 как Python-пакет из бизнес-репозиториев. Структурный аналог
 [`golibinfra`](https://github.com/stit-core/golibinfra) для Python-стека:
@@ -26,7 +26,7 @@ from pylibinfra import healthkit, httpkit, pgkit, testkit
 
 ## Где это в экосистеме
 
-`pylibinfra` — общая Python-lib экосистемы stit (8 форкаемых шаблонов + 2 общие
+`pylibinfra` — общая Python-библиотека экосистемы stit (8 форкаемых шаблонов + 2 общие
 библиотеки: эта и `golibinfra` для Go-сервисов). Её импортирует
 [`telegram-bot-template`](https://github.com/stit-core/telegram-bot-template)
 (форк `<org>/<bot>`); `httpkit` и `grpckit` рассчитаны и на Python-сервисы на
@@ -38,7 +38,7 @@ FastAPI/gRPC. Библиотека не форкается: потребител
 
 ## Доступ к репозиторию
 
-Репо лежит на собственной Gitea (`git.stit.tech`), не на публичном PyPI. Установка
+Репо лежит в собственном Gitea (`git.stit.tech`), не на публичном PyPI. Установка
 из git напрямую через uv/pip по тегу:
 
 ```bash
@@ -169,7 +169,7 @@ observability, API, инварианты. Это и есть единый ист
 версия дистрибутива), а `logkit` пишет структурный лог в stdout и, при
 подключённом `telemetry`, в OTLP. Пока приложение не зарегистрирует
 `MeterProvider`/`TracerProvider`, инструменты — **no-op** (записи молча
-отбрасываются, kit не падает). Экспорт и бэкенд — ответственность
+отбрасываются, кит не падает). Экспорт и бэкенд — ответственность
 потребителя: либо готовый opt-in кит `telemetry` (OTLP HTTP-экспортёры всех
 трёх сигналов, endpoint/Bearer из env), либо собственная проводка OTel SDK.
 
@@ -333,7 +333,7 @@ uv add "pylibinfra @ git+https://git.stit.tech/stit-core/pylibinfra.git@vX.Y.Z" 
 ```bash
 make sync         # uv sync --frozen
 make hooks        # core.hooksPath=.githooks: pre-push гоняет make check
-make check        # fmt-check + lint (ruff) + typecheck (mypy strict) + unit-тесты + envdoc-check
+make check        # fmt-check + lint (ruff) + typecheck (mypy strict) + unit-тесты + envdoc-check + plan-check
 make test-full    # + testcontainers (Postgres/NATS/Redis/MinIO), нужен Docker
 make gate-clean   # make check в чистом worktree от HEAD — перед тегом
 ```
@@ -351,8 +351,10 @@ uv add --editable ../pylibinfra
 
 ## Часть экосистемы stit
 
-Одна из открытых библиотек stit (Apache-2.0). Карта всех шаблонов и точка входа —
-**[витрина stit](https://github.com/stit-core)**.
+Это одна из открытых библиотек stit (Apache-2.0). Карта всех шаблонов и точка
+входа — **[витрина stit](https://github.com/stit-core)**.
+Нужна команда, стандарт или поддержка —
+**[пишите в Telegram @gommgo](https://t.me/gommgo)**.
 
 ## Лицензия
 

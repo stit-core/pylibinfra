@@ -214,7 +214,7 @@ ok = await totp.verify_once(secret, submitted_code)
 ```
 
 Нескольким репликам нужен общий store — `CacheUsedCodeStore` поверх
-`cachekit.Cache` (подходит структурно, импорт cachekit ките не нужен):
+`cachekit.Cache` (подходит структурно, импорт cachekit киту не нужен):
 
 ```python
 totp = TOTP(cfg, used_codes=CacheUsedCodeStore(cache))

@@ -35,9 +35,9 @@
 
 | Env | Поле | Тип | Default | Назначение |
 |---|---|---|---|---|
-| `NATS_CREDS_FILE` | `creds_file` | `str` | `` (пусто) | Путь к `.creds`-файлу (NATS JWT + nkey seed). |
-| `NATS_NKEY_SEED_FILE` | `nkey_seed_file` | `str` | `` (пусто) | Путь к файлу nkey-seed. |
-| `NATS_TLS_CA_FILE` | `tls_ca_file` | `str` | `` (пусто) | Корневой сертификат для TLS-подключения. |
+| `NATS_CREDS_FILE` | `creds_file` | `str` | пусто | Путь к `.creds`-файлу (NATS JWT + nkey seed). |
+| `NATS_NKEY_SEED_FILE` | `nkey_seed_file` | `str` | пусто | Путь к файлу nkey-seed. |
+| `NATS_TLS_CA_FILE` | `tls_ca_file` | `str` | пусто | Корневой сертификат для TLS-подключения. |
 
 Заданный путь проверяется при чтении конфига (файла нет — `ConfigError`).
 Простые креды (`user:password`, токен) живут в `NATS_URL`; в логи и в тексты
@@ -55,7 +55,7 @@
 | Env | Поле | Тип | Default | Назначение |
 |---|---|---|---|---|
 | `NATS_JETSTREAM_ENABLED` | `jetstream.enabled` | `bool` | `false` | Включает `StreamBus`. При `false` — `DisabledStreamBus` (все методы → `JetStreamDisabledError`). |
-| `NATS_JS_STREAM_NAMES` | `jetstream.stream_names` | `tuple[str, ...]` (через запятую) | `` (пусто) | Стримы кита. Subjects стрима — `<name>.>`. Пусто — кит стримы не декларирует и не проверяет. Имя с точкой, пробелом или wildcard — `ConfigError`. |
+| `NATS_JS_STREAM_NAMES` | `jetstream.stream_names` | `tuple[str, ...]` (через запятую) | пусто | Стримы кита. Subjects стрима — `<name>.>`. Пусто — кит стримы не декларирует и не проверяет. Имя с точкой, пробелом или wildcard — `ConfigError`. |
 | `NATS_JS_STREAM_MANAGED` | `jetstream.stream_managed` | `bool` | `true` | `true` — кит создаёт отсутствующие стримы и доливает свой subject в существующие. `false` — только проверяет наличие каждого стрима (отсутствие — ошибка старта). |
 | `NATS_JS_RETENTION` | `jetstream.retention` | `str` | `limits` | Политика удержания создаваемого стрима: `limits` / `interest` / `workqueue` (он же `work_queue`). Иное — `ConfigError`. |
 | `NATS_JS_MAX_AGE` | `jetstream.max_age` | `float, секунды` | `604800` (7 дней) | Максимальный возраст сообщения в создаваемом стриме. `0` → дефолт, отрицательное — `ConfigError`. |
@@ -66,7 +66,7 @@
 | `NATS_JS_PUBLISH_ASYNC_TIMEOUT` | `jetstream.publish_async_timeout` | `float, секунды` | `5` | Сколько публикация ждёт `PubAck`. Потерянный ack завершается ошибкой в `results[i]`, а не висит вечно. `0` → `5`. |
 | `NATS_JS_MAX_DELIVER` | `jetstream.max_deliver` | `int` | `10` | Потолок числа доставок одного сообщения. `0` — без лимита (бесконечный ределивери), отрицательное — `ConfigError`. `> 0` — на исчерпании DLQ/`term`. |
 | `NATS_JS_NAK_BACKOFF` | `jetstream.nak_backoff` | `float, секунды` | `1` | Задержка перед повторной доставкой при NAK. `0` — мгновенный `nak` (горячая петля на устойчиво падающем сообщении). |
-| `NATS_JS_DLQ_SUBJECT` | `jetstream.dlq_subject` | `str` | `` (пусто) | Subject для dead-letter. Пусто — на терминальном отказе только `term` (сообщение логируется). Значение с пробелом, пустым токеном или wildcard — `ConfigError`. |
+| `NATS_JS_DLQ_SUBJECT` | `jetstream.dlq_subject` | `str` | пусто | Subject для dead-letter. Пусто — на терминальном отказе только `term` (сообщение логируется). Значение с пробелом, пустым токеном или wildcard — `ConfigError`. |
 
 ## Декларация стримов
 
@@ -200,8 +200,8 @@ JetStream-сообщения сервер переотправит после `A
 `_`). Пример: `new_config_prefixed("hub")` → `HUB_NATS_*`.
 
 Наборы инстансов изолированы: незаданная префиксная переменная берёт значение из
-колонки Default, а **не** из одноимённой голой `NATS_*`. Детерминированный конфиг
-без чтения ENV вообще (тесты, фейки) даёт `natskit.config_without_env(**values)`. Инстанс, который только
+колонки Default, а **не** из одноимённой голой `NATS_*`. Инстанс, который только
 публикует в стрим соседней команды, поэтому оставляет
 `<NAME>_NATS_JS_STREAM_NAMES` незаданным — и не пытается создать у соседей свои
-стримы. Проводка двух шин — [usage.md](usage.md).
+стримы. Детерминированный конфиг без чтения ENV вообще (тесты, фейки) даёт
+`natskit.config_without_env(**values)`. Проводка двух шин — [usage.md](usage.md).

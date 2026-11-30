@@ -116,8 +116,9 @@ failed`) и не отменяет остальные — иначе упавши
 нарушает OCP. Все дефолты кита пустые, консьюмер перекрывает их своим Provider'ом, зарегистрированным
 позже (в dishka побеждает последний).
 
-`BotProvider` не provide'ит ни `Config`, ни `Logger`, ни `Clock`: конфиг — asymmetry note кита,
-а `Logger` и `Clock` — общие типы, за которые отвечают `logkit` и `clockkit`.
+`BotProvider` не provide'ит ни `Config`, ни `Logger`, ни `Clock`: конфиг, как у всех китов,
+регистрирует консьюмер, а `Logger` и `Clock` — общие типы, за которые отвечают `logkit` и
+`clockkit`.
 
 ## Подсистемы
 

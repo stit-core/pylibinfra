@@ -1,8 +1,8 @@
 # bruteforcekit
 
-Guard против brute-force на аутентификационные эндпойнты (login, OTP, reset).
-Кит ведёт счётчик неудачных попыток по паре `(subject, ip)` — где `subject` это
-логин / email / `phone:+…`, а `ip` адрес клиента — и при достижении порога
+Guard против brute-force на аутентификационные эндпоинты (login, OTP, reset).
+Кит ведёт счётчик неудачных попыток по паре `(subject, ip)` (`subject` —
+логин / email / `phone:+…`, `ip` — адрес клиента) и при достижении порога
 выставляет блокировку на заданное окно. Сервис спрашивает guard перед проверкой
 пароля (`check`), сообщает ему исход (`record_failure` / `record_success`), а
 чистка протухших строк живёт отдельно (`Cleaner.cleanup`) и работает джобой.
@@ -19,7 +19,7 @@ from pylibinfra.bruteforcekit import Cleaner, Config, Guard, LockState, new_conf
 from pylibinfra.bruteforcekit.pgstore import MIGRATIONS, BruteforcePgstoreProvider, cleanup_job
 ```
 
-Версия и установка — см. [корневой README](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Быстрый старт
 
@@ -134,7 +134,7 @@ auth = await container.get(AuthService)
   (`fe80::1%eth0`) отбрасывается. Приводить адрес заранее не нужно.
 - **IPv6 агрегируется по желанию.** По умолчанию (`BRUTEFORCE_IPV6_PREFIX=128`)
   счётчик ведётся на полный адрес; провайдер выдаёт клиенту целую подсеть,
-  поэтому для публичных эндпойнтов ставьте `BRUTEFORCE_IPV6_PREFIX=64` — все
+  поэтому для публичных эндпоинтов ставьте `BRUTEFORCE_IPV6_PREFIX=64` — все
   адреса одной `/64` попадают в общий бакет, и перебор адресов подсети не
   обходит блокировку. На IPv4 параметр не влияет.
 - **Пустой или неразбираемый `ip` — ошибка.** `check`, `record_failure` и

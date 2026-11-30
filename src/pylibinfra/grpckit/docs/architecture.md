@@ -40,8 +40,8 @@
 `listen()` занимает адреса синхронно: занятый порт валит старт приложения
 (`ListenError`), а не первый RPC. Голый `:9090` (нотация golibinfra) grpc-python
 не принимает — кит подставляет хост «все интерфейсы» сам. Отказ TCP-bind после
-успешного UDS-bind снимает уже созданный сокет: иначе остался бы файл, к которому
-никто не слушает.
+успешного UDS-bind снимает уже созданный сокет: иначе остался бы файл сокета,
+который никто не слушает.
 
 ## Цепочка интерсепторов
 
@@ -50,7 +50,7 @@
 | # | Интерсептор | Назначение |
 |---|---|---|
 | 1 | otel-grpc | Server-span, извлечение трейс-контекста из metadata. Метрик не эмитит; предикат `trace_filter` снимает спан с выбранных методов. |
-| 2 | `RequestIDInterceptor` | Берёт `x-request-id` из metadata; невалидный (пустой, длиннее 128, не печатный ASCII) заменяет на UUID v7. Кладёт id в общий с `httpkit` contextvar и эхом отдаёт клиенту. |
+| 2 | `RequestIDInterceptor` | Берёт `x-request-id` из metadata; невалидный (пустой, длиннее 128, непечатный ASCII) заменяет на UUID v7. Кладёт id в общий с `httpkit` contextvar и эхом отдаёт клиенту. |
 | 3 | `AccessLogInterceptor` | Меряет вызов, пишет одну запись с уровнем по gRPC-коду и одну точку в RED-метрики. |
 | 4 | `RecoveryInterceptor` | Необработанное исключение → `grpc_server_panics_total`, лог со стеком, `INTERNAL "internal error"` без деталей. Намеренный статус (`context.abort`) и отмена проходят как есть. |
 | 5 | `AuthInterceptor` (опц.) | Только при заданном `Authenticator`. Bearer-токен → identity в контексте вызова. Health и reflection — exempt. |
@@ -109,8 +109,8 @@ overall переоценивается по пробам: они гоняютс�
 резолвить `Server` на старте — иначе порт не занят и RPC никто не обслуживает
 (в golibinfra ту же роль играет `fx.Invoke` внутри модуля).
 
-`Config` Provider не отдаёт (asymmetry note): его регистрирует консьюмер, дешёвый
-режим — `new_config()`. `Services`, `ServiceNames`, `healthkit.Probes` и
+`Config` Provider не отдаёт, как и у всех китов: его регистрирует консьюмер, проще
+всего — через `new_config()`. `Services`, `ServiceNames`, `healthkit.Probes` и
 `Authenticator` имеют пустые дефолты — консьюмер перекрывает их своим Provider'ом,
 зарегистрированным ПОСЛЕ `GrpcProvider`.
 

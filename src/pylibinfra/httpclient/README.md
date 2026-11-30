@@ -6,7 +6,7 @@ backoff, circuit breaker на каждый upstream-хост, политика �
 метрики, `X-Request-ID` из контекста). Один `Client` обслуживает любое число хостов.
 
 Поверх клиента лежит `ApiClient` — JSON-слой: декод тела в wire-модель (`model=`),
-таксономия typed-ошибок (`NotFoundError`/`ConflictError`/`AuthError`/… ) и
+таксономия typed-ошибок (`NotFoundError`/`ConflictError`/`AuthError`/…) и
 `Idempotency-Key`. Именованные бэкенды (`ApiClients`) собираются из деклараций
 `BackendConfig` — по клиенту со своей политикой на каждый upstream.
 
@@ -19,13 +19,13 @@ backoff, circuit breaker на каждый upstream-хост, политика �
 from pylibinfra import httpclient
 ```
 
-Версионирование и установка — в [корневом README](../../../README.md)
+Версия и установка — [корневой README](../../../README.md)
 (§ Версионирование, § Стабильность API).
 
 ## Быстрый старт
 
-`HttpClientProvider` требует в графе `httpclient.Config` — его регистрирует
-консьюмер (asymmetry note). Собственный транспорт и hook перед попыткой —
+`HttpClientProvider` требует в графе `httpclient.Config` — его, как у всех китов,
+регистрирует консьюмер. Собственный транспорт и hook перед попыткой —
 опциональные зависимости: свой Provider регистрируется ПОСЛЕ и перекрывает
 дефолт.
 
@@ -99,7 +99,7 @@ async with httpclient.new(httpclient.new_config()) as client:
 | `HTTPCLIENT_RETRY_MAX_WAIT` | `Config.retry_max_wait` | float, секунды | `5` | `< 0` или `< retry_wait` — ошибка; `0` → `5`. Потолок паузы, в том числе для `Retry-After` |
 | `HTTPCLIENT_RETRY_NON_IDEMPOTENT` | `Config.retry_non_idempotent` | bool | `false` | Ретраить POST/PATCH без явного разрешения (см. § Retry) |
 | `HTTPCLIENT_MAX_REDIRECTS` | `Config.max_redirects` | int | `10` | `< 0` — ошибка; `0` → `10`. Длиннее цепочка — `TooManyRedirectsError` |
-| `HTTPCLIENT_ALLOW_CROSS_HOST_REDIRECTS` | `Config.allow_cross_host_redirects` | bool | `false` | `false` — редирект на другой хост это `CrossHostRedirectError` (см. § Редиректы) |
+| `HTTPCLIENT_ALLOW_CROSS_HOST_REDIRECTS` | `Config.allow_cross_host_redirects` | bool | `false` | `false` — редирект на другой хост даёт `CrossHostRedirectError` (см. § Редиректы) |
 | `HTTPCLIENT_SSE_MAX_EVENT_BYTES` | `Config.sse_max_event_bytes` | int, байты | `1048576` | `< 0` — ошибка; `0` → 1 MiB. Потолок строки и события SSE (`EventTooLargeError`) |
 | `HTTPCLIENT_BASE_URL` | `Config.base_url` | str | `""` | Базовый URL относительных путей (`client.get("/v1/items")`) |
 | `HTTPCLIENT_BREAKER_FAILURE_THRESHOLD` | `BreakerConfig.failure_threshold` | int | `5` | `< 0` — ошибка; `0` выключает breaker (осознанный выбор) |
@@ -168,10 +168,10 @@ async with httpclient.new(httpclient.new_config()) as client:
 
 ## Редиректы
 
-Редиректы следуются в пределах `max_redirects` и **только в пределах исходного
-хоста**: кросс-хостовый редирект — `CrossHostRedirectError`. Так API-клиент не
-уносит секреты на чужой хост при компрометации DNS или upstream'а. Возврат на
-исходный хост в середине цепочки кросс-хостовым не считается.
+Клиент идёт по редиректам в пределах `max_redirects` и **только в пределах
+исходного хоста**: кросс-хостовый редирект — `CrossHostRedirectError`. Так
+API-клиент не уносит секреты на чужой хост при компрометации DNS или upstream'а.
+Возврат на исходный хост в середине цепочки кросс-хостовым не считается.
 
 `HTTPCLIENT_ALLOW_CROSS_HOST_REDIRECTS=true` разрешает переход, но на чужой хост
 уезжают только `Accept`, `Accept-Encoding`, `Accept-Language`, `Content-Type`,

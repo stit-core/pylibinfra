@@ -130,7 +130,7 @@ orders_publisher = await container.get(outboxkit.Publisher, component="orders")
 ```
 
 `OutboxPgstoreProvider` (таблица `outbox`) и `OutboxPgstoreFactoryProvider`
-вместе не подключаются: первый держит одну таблицу, вторая — таблицы инстансов.
+вместе не подключаются: первый держит одну таблицу, второй — таблицы инстансов.
 
 ## Multi-instance вручную
 

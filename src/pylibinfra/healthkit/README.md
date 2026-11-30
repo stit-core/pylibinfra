@@ -11,7 +11,7 @@
 from pylibinfra import healthkit
 ```
 
-Версионирование и установка — в [корневом README](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Быстрый старт
 

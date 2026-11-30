@@ -80,11 +80,11 @@ if mapped is not None:
 сохранённый ответ (`Idempotent-Replayed: true`, воспроизводятся `Content-Type`, `Location`, `ETag`,
 `Content-Language`, `Content-Disposition`, `Cache-Control`). Тот же ключ с другим методом, путём,
 query или телом → `422 IDEMPOTENCY_KEY_REUSED`; параллельный повтор, пока первый выполняется →
-`409 IDEMPOTENCY_IN_PROGRESS`. Ответы `5xx` не сохраняются, запрос или ответ больше `MaxBodyBytes`
-идёт без идемпотентности, ошибка store — fail-open (метрика `result=error`) или `503` при
-`HTTP_IDEMPOTENCY_FAIL_CLOSED=true`.
+`409 IDEMPOTENCY_IN_PROGRESS`. Ответы `5xx` не сохраняются, запрос или ответ больше
+`HTTP_IDEMPOTENCY_MAX_BODY_BYTES` идёт без идемпотентности, ошибка store — fail-open (метрика
+`result=error`) или `503` при `HTTP_IDEMPOTENCY_FAIL_CLOSED=true`.
 
-Ключ привязан к клиенту: к субъекту, если extractor его положил, иначе к хешу `Authorization` +
+Ключ привязан к клиенту: к субъекту, если extractor его положил, иначе к хэшу `Authorization` +
 `Cookie`.
 
 ```python

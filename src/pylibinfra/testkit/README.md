@@ -150,7 +150,7 @@ FastAPI-хендлеры поверх `httpkit`, а не сам кит) и `bott
 | Сабпакет | Обслуживает | Что даёт |
 | --- | --- | --- |
 | `audittest` | `auditkit` | `Recorder` — in-memory `auditkit.Logger`: `log` валидирует `Entry` как pgstore (`InvalidEntryError`) и хранит копию `metadata`; запросы `entries`/`actions`/`has`/`last`/`by_resource` + `reset`. |
-| `authntest` | `authnkit` | `DeterministicHasher` — async `authnkit.Hasher` без Argon2 (хеш = `"hash:"+plain`), падает вне pytest; `HASH_PREFIX`, `strip_hash_prefix`. |
+| `authntest` | `authnkit` | `DeterministicHasher` — async `authnkit.Hasher` без Argon2 (хэш = `"hash:"+plain`), падает вне pytest; `HASH_PREFIX`, `strip_hash_prefix`. |
 | `bottest` | `tgbotkit` | `JsonMemoryStorage` (ловит несериализуемый dialog_data), `MemoryRedis`/`MemoryLock` (подмножество `redis.Redis` с TTL по `clockkit.Clock` и Lua-скриптами кита), `BotClient`/`MockMessageManager`, `bind_dialogs`. Требует extra `[tgbotkit]`. |
 | `bruteforcetest` | `bruteforcekit` | `bruteforcekit.Guard`-фейки, все проверяют контракт ключа как pgstore (`InvalidKeyError`): `Permissive`, `Locked(until)`, `Recorder` (`attempts()`/`success_attempts()`), `Counting(cfg, clock)` (политика pgstore в памяти; единственный, кто агрегирует IPv6 и реализует `Cleaner`). |
 | `grpctest` | `grpckit` | `running_server(*services, ...)` — боевой `grpckit.Server` на UDS или TCP `:0`, отдаёт target канала. |

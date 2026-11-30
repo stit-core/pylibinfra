@@ -8,7 +8,7 @@ aioboto3) и in-memory (для тестов потребителя).
 Кит доменно-нейтрален: стримит байты как есть. Image/file-семантика — валидация
 mime, ограничение размера, декод картинки — на стороне приложения.
 
-Версия и установка — корневой [`README.md`](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Импорт
 
@@ -99,7 +99,7 @@ link = await presigner.presign_get(
 upload = await presigner.presign_put(f"inbox/{ref.key}", 900.0)
 ```
 
-Подписывается объект сконфигуренного бакета (`STORAGE_S3_BUCKET`). `ttl` — в
+Подписывается объект сконфигурированного бакета (`STORAGE_S3_BUCKET`). `ttl` — в
 диапазоне [1 s, 7 d], иначе `storagekit.PresignFailedError`; в подпись уезжают
 целые секунды (`X-Amz-Expires`), дробная часть отбрасывается. `response_*`
 кладут в ссылку headers, которые S3 вернёт при скачивании.
@@ -177,7 +177,7 @@ wildcard-DNS на домен хранилища; у MinIO из коробки е
 ## Observability
 
 Боевой адаптер эмитит метрики через `otelkit.meter("storagekit")` (scope
-`pylibinfra.storagekit`); без сконфигуренного `MeterProvider` они no-op.
+`pylibinfra.storagekit`); без сконфигурированного `MeterProvider` они no-op.
 
 | Метрика | Тип | Labels | Что |
 |---|---|---|---|
@@ -368,7 +368,7 @@ async with start_minio() as minio:
   async-итератора или `read` оборачивается обеими реализациями (`__cause__` —
   исходное), начатая multipart-загрузка снимается; объект не остаётся.
 - **Отмена (`asyncio.CancelledError`) прерывает `put` и проходит наружу как есть** —
-  в `StorageError` она не заворачивается: отмена вызывающего не отказ хранилища
+  в `StorageError` она не заворачивается: отмена вызывающего — не отказ хранилища
   (Python-эквивалент отменённого `ctx` в Go). Начатая multipart-загрузка
   снимается best-effort; если снять не удалось, кит пишет
   `storagekit: rejected upload left parts behind` — подберите такие загрузки

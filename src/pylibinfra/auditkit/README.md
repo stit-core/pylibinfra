@@ -20,7 +20,7 @@ from pylibinfra.auditkit import Entry, Logger
 from pylibinfra.auditkit.pgstore import MIGRATIONS, AuditPgstoreProvider, Store
 ```
 
-Версия и установка — см. [корневой README](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Быстрый старт
 
@@ -261,8 +261,8 @@ naive `at`), append-only-триггер, сборка провайдера, ме
 
 Для unit-тестов бизнес-кода подменяйте `auditkit.Logger` фейком
 [`testkit/audittest`](../testkit/audittest/): `Recorder` валидирует `Entry` так
-же, как `pgstore`, хранит копию `metadata` и отвечает на `entries/actions/has/
-last/by_resource/reset`.
+же, как `pgstore`, хранит копию `metadata` и отвечает на
+`entries/actions/has/last/by_resource/reset`.
 
 ## Инварианты и подводные камни
 

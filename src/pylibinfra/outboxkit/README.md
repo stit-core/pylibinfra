@@ -21,7 +21,7 @@ from pylibinfra import outboxkit
 from pylibinfra.outboxkit import pgstore
 ```
 
-Версионирование и установка — в [корневом README](../../../README.md)
+Версия и установка — [корневой README](../../../README.md)
 (§ Версионирование, § Стабильность API).
 
 ## Быстрый старт

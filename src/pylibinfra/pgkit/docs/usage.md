@@ -164,7 +164,7 @@ except Exception as exc:
 
 ## Миграции
 
-### На старте приложения (рекомендуемо)
+### На старте приложения (рекомендуется)
 
 `PgMigrateProvider` под advisory-lock применяет источники китов из
 `pgkit.MigrationSources`, затем каталог приложения из `PG_MIGRATIONS_PATH`
@@ -251,7 +251,7 @@ class Repo:
         await self._rw.write().execute("INSERT INTO items (id) VALUES ($1)", item_id)
 ```
 
-Роутинг **explicit** — kit не парсит SQL. Если `PG_REPLICA_DSN` пуст, `read()`
+Роутинг **explicit** — кит не парсит SQL. Если `PG_REPLICA_DSN` пуст, `read()`
 тоже идёт на мастер, поэтому read/write-split-код работает и без реплики. Не
 читай через `read()` то, что только что записал через `write()`
 (read-after-write не гарантируется из-за лага репликации) — такие чтения веди

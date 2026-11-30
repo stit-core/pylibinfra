@@ -26,14 +26,14 @@ child producer-спана) и метрики `nats_*`. Аутентификац�
 from pylibinfra import natskit
 ```
 
-Версионирование и установка — в [корневом README](../../../README.md)
+Версия и установка — [корневой README](../../../README.md)
 (§ Версионирование, § Стабильность API).
 
 ## Быстрый старт
 
 Идиоматичный путь — `natskit.NatsProvider()`: dishka поднимает инстанс шины
-(`Client`) и provide'ит `Conn`, `Bus` и `StreamBus`; `Config` регистрирует
-приложение (asymmetry note). Закрытие контейнера делает graceful `close()`.
+(`Client`) и provide'ит `Conn`, `Bus` и `StreamBus`; `Config`, как у всех китов,
+регистрирует приложение. Закрытие контейнера делает graceful `close()`.
 
 ```python
 from dishka import Provider, Scope, make_async_container, provide

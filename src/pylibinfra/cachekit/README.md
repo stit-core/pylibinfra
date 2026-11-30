@@ -17,7 +17,7 @@ TTL, атомарными `set_nx` (резерв/lock), `get_del` (однора�
 не отдаёт `redis_version`, — `REDIS_SKIP_VERSION_CHECK=true`. Cluster-режим кит
 не поддерживает: инвалидация тега удаляет ключи, не объявленные в `KEYS`.
 
-Версия и установка — корневой [`README.md`](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Импорт
 
@@ -151,7 +151,7 @@ class Cache(Protocol):
     async def aclose(self) -> None: ...
 ```
 
-- `get`/`get_del` — промах это `None`, а не исключение.
+- `get`/`get_del` — на промахе `None`, а не исключение.
 - `set`/`set_with_tags` — `ttl == 0` означает ключ без срока жизни; TTL — секунды
   (`float`), субмиллисекундный округляется вверх до 1 ms.
 - `set_nx` — `True`, если ключ записан (его не было); `False`, если занят.
@@ -160,7 +160,7 @@ class Cache(Protocol):
 - `set_with_tags` — `SET` + `SADD tag:<tag> key` одним атомарным скриптом; набор
   тега живёт не меньше самого долгоживущего своего члена.
 - `invalidate_by_tag` — порциями по 256 членов, `SPOP` + `UNLINK` одним скриптом;
-  отсутствующий тег не ошибка.
+  отсутствующий тег — не ошибка.
 - `aclose` идемпотентен.
 
 Реализации: `RedisCache` (production) и `MemoryCache` (тесты, single-replica).

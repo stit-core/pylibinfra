@@ -1,6 +1,6 @@
 # authnkit
 
-Криптографически-корректные кирпичики для аутентификации: `Hasher` поверх
+Криптографически корректные кирпичики для аутентификации: `Hasher` поверх
 Argon2id, JWT sign/verify на HS256 с типом токена (`HS256JWT`, pyjwt),
 TOTP по RFC 6238 (`TOTP`, pyotp) и in-process RBAC-реестр (`Registry`). Кит даёт
 только примитивы — конкретные auth-flow'ы (login, refresh, выдача и ротация
@@ -17,7 +17,7 @@ Observability-by-default: кит эмитит исход верификаций 
 from pylibinfra.authnkit import Argon2idHasher, HS256JWT, TOTP, Registry
 ```
 
-Версия и установка — см. [корневой README § Использование в проекте](../../../README.md).
+Версия и установка — [корневой README](../../../README.md).
 
 ## Быстрый старт
 

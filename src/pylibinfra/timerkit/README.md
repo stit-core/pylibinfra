@@ -106,7 +106,7 @@ ENV-переменных кит не читает — всё задаётся п
 
 | Спан | Kind | Атрибуты | Статус |
 |---|---|---|---|
-| `timerkit.job <name>` | internal | `timer.job` = `Job.name` | `Error` + `record_exception` на исключении `run`; `Error` c описанием `cancelled` (без события) на отмене запуска по дедлайну `stop` |
+| `timerkit.job <name>` | internal | `timer.job` = `Job.name` | `Error` + `record_exception` на исключении `run`; `Error` с описанием `cancelled` (без события) на отмене запуска по дедлайну `stop` |
 
 Спан — корень трейса запуска: всё, что инструментировано внутри `run` (pgkit,
 httpclient, natskit), становится его детьми, а не сиротскими трейсами.

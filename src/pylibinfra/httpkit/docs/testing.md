@@ -50,7 +50,7 @@ async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="h
 
 ## Метрики и спаны
 
-Инструменты создаются на текущем `Meter`, поэтому `MeterProvider` c `InMemoryMetricReader` нужно
+Инструменты создаются на текущем `Meter`, поэтому `MeterProvider` с `InMemoryMetricReader` нужно
 поставить **до** `build_app`/`Server` — общие фикстуры `metric_reader` / `read_metric` в
 `tests/conftest.py` делают это сами:
 

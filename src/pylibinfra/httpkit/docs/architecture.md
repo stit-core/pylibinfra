@@ -37,9 +37,9 @@ Starlette строит стек как `ServerErrorMiddleware → user middlewar
 | 4 | `Metrics` | всегда | RED на шаблоне маршрута; ниже него — всё, что может ответить клиенту |
 | 5 | `Recovery` | всегда | ловит исключение из всего, что ниже: 500 + `http_panics_total` |
 | 6 | `SecurityHeaders` | всегда | заголовки на любой ответ, включая 429 и 413 |
-| 7 | `CORS` | если `CORS.Origins` не пуст | preflight отвечает 204 до лимитера и тела |
-| 8 | `RateLimit` | если `RateLimit.RPS > 0` | per-IP bucket; дешёвый отказ до тяжёлой работы |
-| 9 | `MaxBody` | если `MaxBody.MaxBytes > 0` | лимит тела до чтения обработчиком |
+| 7 | `CORS` | если `HTTP_CORS_ORIGINS` не пуст | preflight отвечает 204 до лимитера и тела |
+| 8 | `RateLimit` | если `HTTP_RATE_LIMIT_RPS > 0` | per-IP bucket; дешёвый отказ до тяжёлой работы |
+| 9 | `MaxBody` | если `HTTP_MAX_BODY_BYTES > 0` | лимит тела до чтения обработчиком |
 | 10 | `Idempotency` | если в контейнере есть `IdempotencyStore` | дедуп write-запросов по `Idempotency-Key` |
 | 11 | `Auth` | если в контейнере есть `AuthExtractor` | identity в `request.state.auth` |
 | 12 | middleware консьюмера | `httpkit.Middlewares` | ближе всего к обработчику |
@@ -64,7 +64,8 @@ preflight, лимитер, лимит тела, идемпотентность, 
 Это ASGI-эквивалент «поставить заголовок в `w.Header()` до вызова next»: заголовки получает любой
 ответ, кем бы он ни был написан — обработчиком, `ExceptionMiddleware`, лимитером или `Recovery`.
 
-`Idempotency` добавляет к ней собственный буфер тела ответа с лимитом `MaxBodyBytes`.
+`Idempotency` добавляет к ней собственный буфер тела ответа с лимитом
+`HTTP_IDEMPOTENCY_MAX_BODY_BYTES`.
 
 ## Точки расширения
 
@@ -83,7 +84,7 @@ preflight, лимитер, лимит тела, идемпотентность, 
 
 - `httpkit.Config` — регистрирует caller (`new_config()` или свой App-Provider).
 - `logkit.Logger` — `Recovery`, `AccessLog`, `Auth`, `/ready`, обработчики ошибок; обязателен в контейнере (`logkit.LogkitProvider`), дефолта у кита нет.
-- `OptionalStore` (`IdempotencyStore | None`) — есть в графе → `Idempotency` с `Config.Idempotency`.
+- `OptionalStore` (`IdempotencyStore | None`) — есть в графе → `Idempotency` с `Config.idempotency`.
 - `OptionalAuth` (`AuthExtractor | None`) → `Auth` и scope идемпотентности; нет — гейт не ставится.
 - `healthkit.Probes` → `/ready`; `httpkit.Probe` — алиас `healthkit.Probe`, его же возвращают
   `pgkit`, `natskit`, `cachekit`, `storagekit`.
@@ -138,7 +139,7 @@ session store недоступны), даёт `503 AUTH_UNAVAILABLE` — дег�
 
 - **Fingerprint** — метод + путь + канонизированный query + тело: `?dry_run=true` и «боевой» запрос
   с одним ключом дают `422`, а не чужой ответ.
-- **Scope ключа** — аутентифицированный субъект (`bind_subject` в extractor'е), иначе хеш
+- **Scope ключа** — аутентифицированный субъект (`bind_subject` в extractor'е), иначе хэш
   `Authorization` + `Cookie`. Субъект устойчив к ротации короткоживущего токена между попытками.
 - **Replay — после аутентификации.** Когда в графе есть `AuthExtractor`, middleware вызывает его до
   обращения к store: отозванная сессия с тем же заголовком сохранённый ответ не получает. Успешная
@@ -150,11 +151,12 @@ session store недоступны), даёт `503 AUTH_UNAVAILABLE` — дег�
   его ретрай получает replay, а не второе выполнение. Отмену несёт только собственный дедлайн:
   зависшая операция снимается по нему, а не живёт фоновой задачей до конца жизни процесса.
 - **Резерв снимает только владелец.** `reserve` возвращает токен, `release(key, token)` удаляет
-  резерв, лишь пока ключ держит этот токен: запрос, переживший `ReserveTTL`, своим отложенным
-  `release` не открывает дорогу третьему запросу параллельно со вторым. Исключение обработчика
-  освобождает ключ, иначе ретраи получали бы `409` до конца `ReserveTTL`.
-- Ответы `5xx` и ответы больше `MaxBodyBytes` не сохраняются. Ошибка store — fail-open
-  (`HTTP_IDEMPOTENCY_FAIL_CLOSED=true` → `503`).
+  резерв, лишь пока ключ держит этот токен: запрос, переживший `HTTP_IDEMPOTENCY_RESERVE_TTL`,
+  своим отложенным `release` не открывает дорогу третьему запросу параллельно со вторым.
+  Исключение обработчика освобождает ключ, иначе ретраи получали бы `409` до конца
+  `HTTP_IDEMPOTENCY_RESERVE_TTL`.
+- Ответы `5xx` и ответы больше `HTTP_IDEMPOTENCY_MAX_BODY_BYTES` не сохраняются. Ошибка store —
+  fail-open (`HTTP_IDEMPOTENCY_FAIL_CLOSED=true` → `503`).
 
 Запись хранится как JSON `{fp, status, header, body}` (тело — base64), поэтому один и тот же store
 читают и Python-, и Go-сервисы.

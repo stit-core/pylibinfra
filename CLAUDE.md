@@ -1,6 +1,6 @@
 # pylibinfra — гайд для агентов
 
-Набор инфраструктурных Python-библиотек («кит'ов») для сервисов stit: observability,
+Набор инфраструктурных Python-библиотек («китов») для сервисов stit: observability,
 auth, БД, messaging, кэш, аудит, storage, Telegram-бот и т.д. Идейный и структурный
 аналог `golibinfra` для Python-стека: те же имена китов, те же ENV, те же метрики.
 Не сервис и не stack — пакеты, которые импортирует бизнес-репо
@@ -29,7 +29,7 @@ auth, БД, messaging, кэш, аудит, storage, Telegram-бот и т.д. И
 
 ## Точка входа
 
-- **Добавить новый kit** — skill `/add-kit` (scaffold пакета по конвенциям:
+- **Добавить новый кит** — skill `/add-kit` (scaffold пакета по конвенциям:
   dishka `Provider`, pydantic-settings Config с fail-fast валидацией, observability через
   `_internal/otelkit`, healthkit-проба, тесты, testkit-сабпакет, README кита, строка в
   корневом README и в карте ниже).
@@ -37,12 +37,12 @@ auth, БД, messaging, кэш, аудит, storage, Telegram-бот и т.д. И
   аннотированный тег `vX.Y.Z` с release notes → push → гайд апдейта консьюмера).
 - **Содержательное изменение** (breaking в ките, миграция, работа на несколько коммитов) —
   через план: skill `/plan` (`.claude/plans/<slug>.md`, бэклог — `.claude/plans/backlog.md`).
-- Точечная правка существующего kit'а — прямой Edit; scaffold не нужен.
+- Точечная правка существующего кита — прямой Edit; scaffold не нужен.
 
 ## Команды (gate перед claim «готово»)
 
 ```bash
-make check        # fmt-check + lint (ruff) + typecheck (mypy strict) + unit-тесты + envdoc-check
+make check        # fmt-check + lint (ruff) + typecheck (mypy strict) + unit-тесты + envdoc-check + plan-check
 make test-full    # + testcontainers (Postgres/NATS/Redis/MinIO), нужен Docker
 make gate-clean   # make check в чистом worktree от HEAD — перед тегом
 make hooks        # core.hooksPath=.githooks: pre-push гоняет make check
@@ -87,7 +87,7 @@ make coverage     # покрытие полного прогона; ещё ес�
 
 Киты инструментированы OTel и эмитят метрики/спаны через **глобальные** провайдеры
 (`otelkit.meter`/`otelkit.tracer` поверх `metrics.get_meter`/`trace.get_tracer`); без
-зарегистрированного `MeterProvider`/`TracerProvider` инструменты — no-op, kit не
+зарегистрированного `MeterProvider`/`TracerProvider` инструменты — no-op, кит не
 падает. Экспорт и бэкенд — `telemetry` или собственная проводка OTel SDK на
 стороне потребителя. Подробно — `README.md § Observability`.
 
@@ -110,7 +110,7 @@ make coverage     # покрытие полного прогона; ещё ес�
 
 - **ruff format + ruff check** (`pyproject.toml`), **mypy strict**. Полная типизация,
   `py.typed` экспортится.
-- **dishka-first.** Каждый kit отдаёт `Provider` (`<Kit>Provider`, `Scope.APP`); консьюмер
+- **dishka-first.** Каждый кит отдаёт `Provider` (`<Kit>Provider`, `Scope.APP`); консьюмер
   собирает контейнер из них через `make_async_container`. Lifecycle — async-generator-
   `@provide` (fail-fast подключение до `yield`, закрытие после). Прямые фабрики (`new_*`)
   допустимы, но менее идиоматичны.
@@ -137,7 +137,7 @@ make coverage     # покрытие полного прогона; ещё ес�
   комментарии и docstring'и — русские, как в окружающем коде.
 - **async-first.** Весь I/O — asyncio; CPU-тяжёлое — `asyncio.to_thread`; проброс
   tx/request-id/subject — `contextvars`. Каждый исходящий вызов — с таймаутом.
-- **Observability by default.** Новый kit эмитит метрики/спаны через
+- **Observability by default.** Новый кит эмитит метрики/спаны через
   `_internal/otelkit`; resource attrs и экспорт настраивает потребитель.
 - **Минимум зависимостей.** Перед новым import — проверь stdlib + существующие deps;
   каждый новый import обсуждается с пользователем. Одна библиотека на задачу.
@@ -159,7 +159,7 @@ make coverage     # покрытие полного прогона; ещё ес�
 ### Делать всегда
 - Перед claim «готово» — `make check` зелёный; перед тегом — `make gate-clean`
   (§ Команды).
-- Новый kit — через `/add-kit`: без собственного `README.md` кита (+ `docs/` у сложного)
+- Новый кит — через `/add-kit`: без собственного `README.md` кита (+ `docs/` у сложного)
   и строки-индекса в `README.md § Пакеты` потребитель его не найдёт.
 - Тронул конфиг / эмитимые метрики / labels / span-attrs — обнови `README.md`
   (+ `docs/`) соответствующего кита (§ Конфигурация / § Observability) и, если
@@ -177,7 +177,7 @@ make coverage     # покрытие полного прогона; ещё ес�
 - `:latest` в примерах и тестах: тег плавает, и тест перестаёт быть воспроизводимым.
 - `print()` / `logging.getLogger()` напрямую в production-коде: лог идёт только через
   `logkit.Logger`, иначе теряет redact, request-/trace-id и OTel-sink.
-- Product-specific логика: pylibinfra — общая lib, доменное живёт в сервис-репо.
+- Product-specific логика: pylibinfra — общая библиотека, доменное живёт в сервис-репо.
 - Клиент без таймаута — зависший вызов держит задачу. `datetime.now()`/`asyncio.sleep()`
   в ките, чьё поведение зависит от времени, — только через `clockkit.Clock`, иначе это
   поведение не проверить фейковыми часами.

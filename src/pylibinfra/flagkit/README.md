@@ -19,8 +19,8 @@ from pylibinfra.flagkit import FlagkitProvider, Store, new_config
 
 ## Быстрый старт
 
-`FlagkitProvider` отдаёт `Store`; `Config` регистрирует консьюмер (asymmetry note) —
-дешёвый режим `new_config()`:
+`FlagkitProvider` отдаёт `Store`, а `Config`, как у всех китов, регистрирует
+консьюмер — проще всего через `new_config()`:
 
 ```python
 from dishka import Provider, Scope, make_async_container, provide
@@ -65,9 +65,10 @@ flags = EnvStore(new_config())
 |---|---|---|---|---|
 | `FEATURE_FLAGS` | `Config.definitions` | `str` | `""` | Определения флагов. Каждая непустая запись — `name=value` с непустым `name`; пустая строка валидна |
 
-`flagkit.Config` — **public API**: имя поля и его `validation_alias` меняются только
-мажорным апгрейдом. Окружение читается только по алиасу (`configkit.KitSettings`):
-переменная с именем поля (`definitions`) конфиг не заполняет.
+`flagkit.Config` — **part of public API**: имя поля и его `validation_alias` менять
+= breaking change (корневой README § Версионирование). Окружение читается
+только по алиасу (`configkit.KitSettings`): переменная с именем поля
+(`definitions`) конфиг не заполняет.
 
 ### Формат значения `FEATURE_FLAGS`
 
@@ -93,8 +94,9 @@ FEATURE_FLAGS=foo=true,bar=baz,booltrue=1
 
 ## Observability
 
-Кит **ничего не эмитит**: ни метрик, ни спанов, ни логов — чтение флага это доступ к
-in-memory словарю. Активную конфигурацию логируйте сами через `Store.names()`.
+Кит **ничего не эмитит**: ни метрик, ни спанов, ни логов. Чтение флага — это
+доступ к in-memory словарю. Активную конфигурацию логируйте сами через
+`Store.names()`.
 
 ## API
 
@@ -139,8 +141,8 @@ store.bool("unknown")  # False
 
 `Config(definitions=...)` в обход `new_config()` поднимает pydantic
 `ValidationError` (тоже `ValueError`) на невалидной строке; `new_config()` и
-`EnvStore` дают `flagkit.ConfigError`. Свой фейк не нужен — `Store` это Protocol,
-подойдёт любой объект с тремя методами.
+`EnvStore` дают `flagkit.ConfigError`. Свой фейк не нужен — `Store` — это
+Protocol, подойдёт любой объект с тремя методами.
 
 ## Инварианты и подводные камни
 

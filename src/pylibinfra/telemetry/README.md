@@ -35,7 +35,7 @@ W3C-propagator и system-метрики. Корневой obs-кит — без 
 from pylibinfra import telemetry
 ```
 
-Версионирование и установка — в [корневом README](../../../README.md)
+Версия и установка — [корневой README](../../../README.md)
 (§ Версионирование, § Стабильность API).
 
 ## Быстрый старт
