@@ -17,6 +17,8 @@
 - **Типовые проверки шагов:** `uv run --no-sync pytest tests/<kit> -q` → passed · `make test-full` →
   passed (нужен Docker) · `make typecheck` → mypy без ошибок · `make envdoc-check` → OK ·
   `make check` → зелёный.
+- **Показ результата:** тест нового поведения — `uv run --no-sync pytest tests/<kit> -q` → passed,
+  новое в публичном API — ещё в README кита.
 - **Handoff:** потребителям — через аннотацию тега (`/release`: «Breaking» по китам — что
   изменилось и как мигрировать). В плане раздел `## Handoff` перечисляет, что потребитель делает
   при обновлении; при релизе это уходит в аннотацию. Накопителя handoff нет: до тега breaking несёт
