@@ -54,7 +54,7 @@ git-аутентификация SSH-ключом или токеном
 # pyproject.toml
 [project]
 dependencies = [
-  "pylibinfra[tgbotkit]",  # extras — по нужде проекта
+  "pylibinfra[tgbotkit]",  # extras — какие нужны проекту
 ]
 
 [dependency-groups]
