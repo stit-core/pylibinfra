@@ -1,189 +1,144 @@
 # pylibinfra — гайд для агентов
 
-Набор инфраструктурных Python-библиотек («китов») для сервисов stit: observability,
-auth, БД, messaging, кэш, аудит, storage, Telegram-бот и т.д. Идейный и структурный
-аналог `golibinfra` для Python-стека: те же имена китов, те же ENV, те же метрики.
-Не сервис и не stack — пакеты, которые импортирует бизнес-репо
-(`uv add "pylibinfra @ git+…@vX.Y.Z"`).
+Набор инфраструктурных Python-библиотек («китов») для сервисов `stit-core`: наблюдаемость,
+аутентификация, Postgres, NATS/JetStream, Redis, объектное хранилище, аудит, HTTP/gRPC
+и Telegram-боты. Структурный аналог `golibinfra` для Python-стека: те же имена китов,
+те же переменные окружения и метрики. Не сервис и не стек — пакет, который
+бизнес-репозитории подключают из git по тегу (`[tool.uv.sources]`, `rev = "vX.Y.Z"`).
 
-Этот файл — **ядро (always-on) + роутер**. Полная human-доку — `README.md`
-(использование, observability, стабильность API, версионирование) и `README.md`
-каждого кита рядом с кодом (`src/pylibinfra/<kit>/README.md`, у сложных ещё `docs/`).
-Контекстные правила — `.claude/rules/` (path-scoped). Процедуры — `.claude/skills/`.
-Планы — `.claude/plans/` (skill `/plan`).
+Этот файл (`CLAUDE.md`, симлинк `AGENTS.md`) — **ядро (always-on) + роутер** для агентов
+(`Claude Code, Codex, Antigravity`). Документация для людей — корневой `README.md` и
+`README.md` каждого кита рядом с кодом (`src/pylibinfra/<kit>/README.md`, у крупных китов —
+`docs/`). Контекстные правила — `.claude/rules/` (`.agents/rules/`). Скиллы —
+`.claude/skills/` (`.agents/skills/`). Планы — `.claude/plans/` (скилл `/plan`).
 
-## Место в экосистеме
+## Место в проекте
 
-Экосистема stit — 8 шаблонов `stit-core/*`, которые форкаются в репо клиентской орги
-`<org>/*`, и две библиотеки: `golibinfra` (Go) и эта. pylibinfra не форкается:
-`telegram-bot-template` и его форки `<org>/<bot>` тянут пакет из git по тегу
-(`[tool.uv.sources]`, `rev = "vX.Y.Z"`). Отсюда уходит только тег (`/release`): ревизию и
-миграцию по аннотации тега потребитель делает своей обвязкой, выкатку образа бота —
-`<org>/infra` (`make bump`).
+В стандарте `stit-core` проект живёт в единой папке `~/git/<org>/` (корень проекта из
+`harness-template`, проектирование до кода в `strategy/`, программы и выкатка через хаб
+`infra/`). Рядом с форкаемыми шаблонами развиваются две общие библиотеки — `golibinfra` (Go)
+и парная `pylibinfra` (Python). `pylibinfra` не форкается: `telegram-bot-template`, его
+форки `<org>/<bot>` и Python-сервисы тянут пакет из git по тегу. Отсюда уходит только
+релизный тег (`/release`): обновление ревизии и миграцию по аннотации тега делает
+потребитель своей обвязкой, выкатку образа через хаб — `<org>/infra` (`make bump`).
 
-Сюда приходят прямым заходом — сопровождать библиотеку — или с задачей из бота: новую
-инфра-механику (middleware, runner, helper кита) бот оформляет через `/infra-handoff` как PR
-в `pylibinfra`. Работа здесь идёт обвязкой этого репо, гейт — `make check`. Канон карты репо
-и операционного флоу — `docs/reference/ecosystem.md` репо `project-infra-template-compose`
-(в workspace — `../project-infra-template-compose/docs/reference/ecosystem.md`).
+Сюда приходят сопровождать библиотеку напрямую или переносить переиспользуемый
+инфраструктурный примитив из сервис-репо (например, по `/infra-handoff` из бота). Гейт
+репозитория — `make check`. Канон экосистемы — `docs/reference/ecosystem.md` в
+`project-infra-template-compose`.
 
-## Точка входа
+## Маршрут задачи
 
-- **Добавить новый кит** — skill `/add-kit` (scaffold пакета по конвенциям:
-  dishka `Provider`, pydantic-settings Config с fail-fast валидацией, observability через
-  `_internal/otelkit`, healthkit-проба, тесты, testkit-сабпакет, README кита, строка в
-  корневом README и в карте ниже).
-- **Выпустить версию** — skill `/release` (`make gate-clean` → bump `pyproject.toml` →
-  аннотированный тег `vX.Y.Z` с release notes → push → гайд апдейта консьюмера).
-- **Содержательное изменение** (breaking в ките, миграция, работа на несколько коммитов) —
-  через план: skill `/plan` (`.claude/plans/<slug>.md`, бэклог — `.claude/plans/backlog.md`).
-- Точечная правка существующего кита — прямой Edit; scaffold не нужен.
+Маршрут определяется первой подходящей строкой сверху.
 
-## Команды (gate перед claim «готово»)
+| Задача | Маршрут | Пример |
+|---|---|---|
+| Упало или баг | регрессионный тест, воспроизводящий дефект → фикс до первопричины одним коммитом | красный `make check`, утечка таска, дефолт не по доке |
+| Больше одного коммита; breaking для потребителя (сигнатуры, поля и `validation_alias`, дефолты, имена метрик); миграция кита; фаза программы из хаба | `/plan` — план в `.claude/plans/` (бэклог — `backlog.md`), шаги идут по этой же таблице | смена сигнатуры `Server`; новая колонка в `outbox` |
+| Новый кит | `/add-kit` — scaffold по конвенциям: `dishka.Provider`, `KitSettings`, наблюдаемость, health-проба, тесты, сабпакет `testkit`, `README.md` кита, строка в корневом `README.md` | «нужен переиспользуемый кит для X» |
+| Выпуск версии | `/release` — `make gate-clean` → bump `version` в `pyproject.toml` и `uv lock` → аннотированный тег с release notes → `push` → инструкция потребителю | «релизим vX.Y.Z» |
+| Точечная правка существующего кита в один коммит | напрямую; меняется поведение — сначала тест | опция конструктора, уточнение `README.md` кита |
+
+## Команды и гейт
 
 ```bash
 make check        # fmt-check + lint (ruff) + typecheck (mypy strict) + unit-тесты + envdoc-check + plan-check
 make test-full    # + testcontainers (Postgres/NATS/Redis/MinIO), нужен Docker
 make gate-clean   # make check в чистом worktree от HEAD — перед тегом
 make hooks        # core.hooksPath=.githooks: pre-push гоняет make check
-make coverage     # покрытие полного прогона; ещё есть vuln (pip-audit, нужна сеть)
+make coverage     # покрытие полного прогона; отдельно есть make vuln (pip-audit, нужна сеть)
 ```
 
-Зелёный `make check` = можно claim «готово». Перед тегом — `make gate-clean`:
-он ловит файлы, которые есть локально, но не в git.
+Зелёный `make check` обязателен перед заявлением о готовности. Перед выпуском тега
+запускаются `make gate-clean` (проверяет зафиксированное в git состояние без локальных
+неотслеживаемых файлов) и, для китов с внешним вводом-выводом, `make test-full` (нужен Docker).
 
 ## Карта пакетов
 
-Полный список — `README.md § Пакеты`. Назначение, конфиг и эмитимые сигналы
-каждого кита — в его `README.md` рядом с кодом (у сложных китов ещё `docs/`);
-это единый источник правды по киту. Кратко:
+Полный индекс — `README.md § Киты`; единый источник истины по каждому киту — его
+собственный `src/pylibinfra/<kit>/README.md` (и `docs/` у крупных китов). Кратко:
 
-- **Фундамент:** `logkit` (`Logger` + PII-redact + trace/request-id, JSON/text в stdout +
-  OTel log-bridge), `telemetry` (opt-in OTel bootstrap: провайдеры + OTLP-экспортёры;
-  требует в контейнере `logkit.Config`), `config` (композиция источников для
-  App-конфига), `clockkit` (`now`/`since`/`sleep` + фейки), `timerkit` (periodic jobs;
-  кортеж `timerkit.Jobs` собирает консьюмер), `flagkit`, `idkit` (UUID v7 +
-  `validate`/`is_v7`), `bizmetric` (конвенция `biz_*`), `healthkit` (`Probe(name, check)` +
-  `with_timeout`; кортеж `healthkit.Probes` для `/ready` и health-loop gRPC).
-- **Транспорт:** `httpkit` (FastAPI/uvicorn server + middleware), `httpclient` (httpx +
-  retry + breaker на хост + redirect-политика + SSE + `ApiClient`), `grpckit`
-  (grpc.aio-сервер; extra `[grpckit]`), `tgbotkit` (aiogram-bootstrap; extra `[tgbotkit]`).
-- **Данные и messaging:** `pgkit` (asyncpg pool + миграции yoyo с версией на источник +
-  Transactor), `natskit` (NATS/JetStream), `outboxkit` (transactional outbox), `cachekit`
-  (Redis ≥ 7 + idempotency store), `storagekit` (S3/MinIO через aioboto3), `auditkit`,
+- **Фундамент:** `logkit` (`Logger` + PII-redact + `trace_id`/`request_id`, JSON/text в
+  `stdout` + OTel Logs sink), `telemetry` (opt-in OTel bootstrap: провайдеры +
+  OTLP-экспортёры; требует в контейнере `logkit.Config`), `config` (композиция источников
+  App-конфига), `clockkit` (`now`/`since`/`sleep` + фейки), `timerkit` (периодические
+  задачи, кортеж `timerkit.Jobs`), `flagkit`, `idkit` (UUID v7 + `validate`/`is_v7`),
+  `bizmetric` (конвенция `biz_*`), `healthkit` (`Probe(name, check)` + `with_timeout`,
+  кортеж `healthkit.Probes`).
+- **Транспорт:** `httpkit` (FastAPI/uvicorn + цепочка middleware), `httpclient` (`httpx` +
+  повторы + circuit breaker на хост + безопасные редиректы + SSE + `ApiClient`), `grpckit`
+  (`grpc.aio`-сервер; extra `[grpckit]`), `tgbotkit` (`aiogram`-bootstrap; extra `[tgbotkit]`).
+- **Данные и шина:** `pgkit` (`asyncpg` pool + миграции `yoyo` с версией на источник +
+  `Transactor`), `natskit` (NATS/JetStream), `outboxkit` (transactional outbox), `cachekit`
+  (Redis ≥ 7.0 + `IdempotencyStore`), `storagekit` (S3/MinIO через `aioboto3`), `auditkit`,
   `bruteforcekit`.
-- **Auth:** `authnkit` (Argon2id/HS256 JWT/TOTP/RBAC).
-- **Тесты:** `testkit` (testcontainers: `start_postgres/start_nats/start_redis/start_minio`,
-  `require_docker`) + сабпакеты `testkit/<name>test` (`audittest`, `authntest`, `bottest`,
-  `bruteforcetest`, `grpctest`, `handlertest`, `logtest`, `natstest`, `outboxtest`,
-  `pgtest`, `storagetest`) — внутри китов test-хелперов нет.
+- **Аутентификация:** `authnkit` (Argon2id, HS256 JWT, TOTP, RBAC).
+- **Тесты:** `testkit` (`testcontainers`: `start_postgres`, `start_nats`, `start_redis`,
+  `start_minio`, `require_docker`; extra `[testkit]`) + сабпакеты `testkit/<name>test`
+  (`audittest`, `authntest`, `bottest`, `bruteforcetest`, `grpctest`, `handlertest`,
+  `logtest`, `natstest`, `outboxtest`, `pgtest`, `storagetest`).
 - **Служебное:** `_internal/otelkit` (scope `pylibinfra.<kit>`, версия инструментации,
-  `meter`/`tracer`, две шкалы бакетов — `DURATION_BUCKETS` и `LONG_DURATION_BUCKETS`,
-  `duration_histogram`), `_internal/requestid` (contextvar request-id, общий для
-  транспортов и клиентов), `_internal/configkit` (`KitSettings`, `settings_config`,
-  `ConfigError`, `build`). Наружу не экспортируются.
+  `meter`/`tracer`, шкалы `DURATION_BUCKETS` и `LONG_DURATION_BUCKETS`,
+  `duration_histogram`), `_internal/requestid` (`contextvar` идентификатора запроса),
+  `_internal/configkit` (`KitSettings`, `settings_config`, `ConfigError`, `build`). Наружу
+  не экспортируются.
 
-## Observability-инварианты
+## Инварианты наблюдаемости
 
-Киты инструментированы OTel и эмитят метрики/спаны через **глобальные** провайдеры
-(`otelkit.meter`/`otelkit.tracer` поверх `metrics.get_meter`/`trace.get_tracer`); без
-зарегистрированного `MeterProvider`/`TracerProvider` инструменты — no-op, кит не
-падает. Экспорт и бэкенд — `telemetry` или собственная проводка OTel SDK на
-стороне потребителя. Подробно — `README.md § Observability`.
+Киты эмитят метрики и спаны через глобальные провайдеры (`otelkit.meter`/`otelkit.tracer`);
+без зарегистрированного SDK сигналы работают как no-op (см. `README.md § Принципы и гигиена`).
 
-- Имена метрик — Prometheus-стиль `<kit_prefix>_<what>_<unit|total>`; label'ы —
-  конечные множества (route-pattern, а не путь; хост, а не URL).
-- **`biz_<domain>_<event>_total|_seconds|<gauge>`** — единственная конвенция имён
-  business-метрик; enforce'ится `bizmetric.counter/histogram/gauge/up_down_counter`
-  (исключение при нарушении).
-- Гистограммы длительности — в секундах, через `otelkit.duration_histogram` с общими
-  границами `DURATION_BUCKETS`; для операций, штатно идущих минутами, —
-  `long=True` (`LONG_DURATION_BUCKETS`). Своих bucket-границ киты не заводят.
-- Health-проба кита — именованная `healthkit.Probe`; кит отдаёт фабрику
-  `<kit>.probe(...)`, консьюмер складывает пробы в кортеж `healthkit.Probes`, который
-  читают `/ready` в `httpkit` и health-loop `grpckit`.
-- DI-группы (аналог fx value-groups) — кортеж-типы `<kit>.<Things>`
-  (`healthkit.Probes`, `timerkit.Jobs`, `pgkit.MigrationSources`, `grpckit.Services`, …);
-  их собирает App-Provider консьюмера, киты дают фабрики.
+- Имена метрик — `<kit_prefix>_<what>_<unit|total>`, метки — конечные множества (шаблон маршрута, а не путь; хост, а не URL).
+- Инструменты создаются в конструкторах объектов китов, а не на уровне модулей.
+- **`biz_<domain>_<event>_total|_seconds|<gauge>`** — единственная схема бизнес-метрик, принудительно проверяемая функциями `bizmetric` (исключение при нарушении).
+- Гистограммы длительности — в секундах через `otelkit.duration_histogram` (`DURATION_BUCKETS`, для многоминутных операций — `long=True` / `LONG_DURATION_BUCKETS`). Своих границ киты не заводят.
+- Health-пробы — `healthkit.Probe` из фабрики `<kit>.probe(...)`; потребитель собирает их в кортеж `healthkit.Probes` для `/ready` в `httpkit` и health-loop в `grpckit`.
+- DI-группы (аналог `fx` value-groups) — типизированные кортежи `<kit>.<Things>` (`healthkit.Probes`, `timerkit.Jobs`, `pgkit.MigrationSources`, `grpckit.Services`), которые собирает `AppProvider` потребителя.
 
-## Стиль (инварианты)
+## Стиль и конвенции кода
 
-- **ruff format + ruff check** (`pyproject.toml`), **mypy strict**. Полная типизация,
-  `py.typed` экспортится.
-- **dishka-first.** Каждый кит отдаёт `Provider` (`<Kit>Provider`, `Scope.APP`); консьюмер
-  собирает контейнер из них через `make_async_container`. Lifecycle — async-generator-
-  `@provide` (fail-fast подключение до `yield`, закрытие после). Прямые фабрики (`new_*`)
-  допустимы, но менее идиоматичны.
-- **Provider кита не даёт дефолтов для чужих общих типов** (`logkit.Logger`, `clockkit.Clock`):
-  их provide'ят владельцы (`LogkitProvider`, `ClockProvider`), иначе порядок регистрации
-  молча подменял бы реальный логгер/часы дефолтом. Свои опциональные зависимости кит
-  выражает override-ключами `Optional*`/кортежами (`healthkit.Probes`, `timerkit.Jobs`),
-  дефолт которых консьюмер перекрывает провайдером, зарегистрированным после (в dishka
-  побеждает последний).
-- **Config провайдит caller.** Provider не читает ENV и не provide'ит `Config`:
-  консьюмер регистрирует его сам (App-Provider) либо через `<kit>.new_config()`.
-  Каждый конфиг наследует `configkit.KitSettings` (`settings_config()` + ENV только по
-  alias'ам, без `.env`); кросс-полевые инварианты — `model_validator`; `new_config()`
-  переводит ошибки в `<kit>.ConfigError` без значений полей, поэтому невалидный ENV
-  валит старт, а не первый запрос.
-  Zero-value `Config` либо безопасен и полезен, либо отвергается — «молча ломается» нельзя.
-- **Имена полей и `validation_alias` — часть public API.** Менять = breaking: `!` в
-  коммите + строка миграции в аннотации тега. Длительности — секунды (`float`),
-  размеры — байты, секреты — `SecretStr`.
-- **Docstring на каждом экспорте** (ruff `D100–D106` в гейте): одна строка, по делу;
-  package-doc — 1–3 строки: что это и какие сигналы эмитит.
-- **Язык:** тексты ошибок и логов — английские, классы исключений `<X>Error`
-  с префиксом кита в сообщении (`"pgkit: …"`, у сабпакета — `"outboxkit/pgstore: …"`);
-  комментарии и docstring'и — русские, как в окружающем коде.
-- **async-first.** Весь I/O — asyncio; CPU-тяжёлое — `asyncio.to_thread`; проброс
-  tx/request-id/subject — `contextvars`. Каждый исходящий вызов — с таймаутом.
-- **Observability by default.** Новый кит эмитит метрики/спаны через
-  `_internal/otelkit`; resource attrs и экспорт настраивает потребитель.
-- **Минимум зависимостей.** Перед новым import — проверь stdlib + существующие deps;
-  каждый новый import обсуждается с пользователем. Одна библиотека на задачу.
-- **Комментарии внутри функций — только WHY** (rule `.claude/rules/comments.md`).
+- **`ruff format` + `ruff check`** (`pyproject.toml`), **`mypy --strict`**, полная типизация и маркер `py.typed`.
+- **`dishka-first` и без дефолтов для чужих типов.** Каждый ресурсный кит отдаёт `<Kit>Provider` (`Scope.APP`) с async-generator `@provide` (fail-fast старт до `yield`, закрытие после). Провайдер кита не регистрирует дефолтов для общих чужих типов (`logkit.Logger`, `clockkit.Clock` принадлежат `LogkitProvider` и `ClockProvider`). Свои опциональные точки расширения кит выражает кортежами или `Optional*`-ключами, которые `AppProvider` перекрывает последним в `make_async_container`.
+- **Конфиг передаёт вызывающий код.** `Provider` не читает ENV сам — потребитель регистрирует `<kit>.new_config()`. Все конфиги наследуют `configkit.KitSettings` (ENV читается строго по `validation_alias`, без `.env`), кросс-полевые инварианты — в `@model_validator`, ошибки переводятся в `<kit>.ConfigError` без значений секретных полей. Zero-value `Config` либо безопасен, либо отвергается валидацией.
+- **Поля и `validation_alias` — часть публичного API.** Длительности задаются в секундах (`float`), размеры — в байтах (`int`), секреты — `SecretStr`.
+- **Документация и язык.** Однострочный русский docstring обязателен на каждом публичном модуле, классе, функции и методе (`ruff D100–D106`); комментарии внутри функций — только короткие пояснения WHY (`.claude/rules/comments.md`). Тексты ошибок и логов — на английском с префиксом кита (`"pgkit: …"`, `"outboxkit/pgstore: …"`).
+- **`async-first` и минимум зависимостей.** Весь ввод-вывод — `asyncio`, тяжёлые CPU-операции — `asyncio.to_thread`, проброс контекста — `contextvars`, каждый исходящий вызов — с таймаутом. Любая новая зависимость в `pyproject.toml` предварительно согласуется с владельцем.
 
-## Git workflow
+## Дотошность и гигиена
 
-- **Conventional Commits**: `feat|fix|refactor|docs|test|chore` + `<type>(<scope>)?: <subject>`;
-  breaking — `!` и футер `BREAKING CHANGE:`.
-- Линейная история; версия — поле `version` в `pyproject.toml` + тег `vX.Y.Z`.
-  Совместимость между minor-версиями не гарантируется: breaking идёт **minor**'ом с `!` в
-  коммите и строкой миграции в аннотации тега; patch — только фиксы без смены сигнатур,
-  дефолтов, имён метрик и env-alias'ов. Аннотация тега — release notes: `Breaking` по
-  китам (что изменилось → как мигрировать), `Поведение`, `Изменения`, `Гейт`.
-- Коммит/пуш — гейт человека (без явной просьбы не коммитить).
+- **Глубокое многошаговое мышление до действий:** краткость относится только к ответам человеку, никогда — к внутреннему размышлению (`thinking`); перед планом, правкой провайдера и тестами прокручивать систему целиком, альтернативы, контрпримеры, гонки корутин и крайние случаи до полной непротиворечивости.
+- **Верификация реального поведения и граничных режимов:** не останавливаться на первой правдоподобной гипотезе или формально зелёном `mypy`. Проверять киты на живых контейнерах (`testcontainers`) и в граничных режимах: холодный старт и битый конфиг, таймауты и отмена корутин (`asyncio.CancelledError`), повторы и идемпотентность, конкурентные корутины, корректное закрытие ресурсов после `yield` провайдера.
+- **Сверка сквозь слои до первопричины:** при расхождении или падении сверять контракт сквозь весь контур (код кита и паритет с `golibinfra` ↔ SQL-миграции ↔ `validation_alias` и дефолты ↔ документация кита и корневая таблица ↔ тесты потребителя), устраняя первопричину, а не симптом.
+- **Чистая архитектура без хвостов:** не оставлять мёртвый код, лишние обёртки, устаревшие поля и выполненные пункты планов/бэклога — при замене решения старый код и хвосты удаляются тем же коммитом; ручные правки в обход Git и гейта запрещены.
+- **Чистота логов и уборка ресурсов:** проверять тестовые и фоновые прогоны на отсутствие тихих `WARN`/`ERROR`, лишних ретраев, утечек `asyncio.Task` и незакрытых соединений/пулов; гарантированно убирать за собой временные файлы, контейнеры и отработанные `git worktree` (в том числе при ошибке).
+
+## Git-процесс
+
+- **Conventional Commits:** `feat|fix|refactor|docs|test|chore` в формате `<type>(<scope>)?: <subject>` (subject ≤ 72 символов, breaking — `!` вместе с футером `BREAKING CHANGE:`).
+- **Версионирование:** линейная история; версия синхронно фиксируется полем `version` в `pyproject.toml` (и `uv.lock`) и аннотированным тегом `vX.Y.Z` (секции `Breaking`, `Поведение`, `Изменения`, `Гейт`). Внутри `v1` breaking-изменения выходят в minor-релизе; patch содержит только обратно совместимые исправления.
+- Коммит и `push` выполняются только по явному поручению пользователя; `pre-push` (`.githooks`) прогоняет `make check`.
 
 ## Границы
 
 ### Делать всегда
-- Перед claim «готово» — `make check` зелёный; перед тегом — `make gate-clean`
-  (§ Команды).
-- Новый кит — через `/add-kit`: без собственного `README.md` кита (+ `docs/` у сложного)
-  и строки-индекса в `README.md § Пакеты` потребитель его не найдёт.
-- Тронул конфиг / эмитимые метрики / labels / span-attrs — обнови `README.md`
-  (+ `docs/`) соответствующего кита (§ Конфигурация / § Observability) и, если
-  переменная — endpoint, строку в `README.md § Per-concern endpoints`:
-  `make envdoc-check` сверяет обе стороны и падает на расхождении.
-- Каждый багфикс — с регрессионным тестом; у `Provider` кита — тест сборки контейнера
-  с минимальным набором провайдеров.
+- Перед сдачей задачи — зелёный `make check`; перед тегом — `make gate-clean` (и `make test-full` при наличии Docker).
+- Новый кит заводить через `/add-kit` с собственным `README.md`, строкой в `README.md § Киты` и записью в карте пакетов.
+- При изменении конфигов, метрик или атрибутов спанов обновлять документацию кита и корневую таблицу `README.md § Конфигурация и многохостовые подключения` (`make envdoc-check`).
+- Каждый багфикс сопровождать регрессионным тестом, а каждый `Provider` — тестом сборки контейнера `dishka`.
 
 ### Сначала спросить пользователя
-- Смена конвенции имён метрик (`bizmetric`, `biz_*`) — на неё опираются все сервисы.
-- Новая зависимость в `pyproject.toml` — она уезжает в граф каждого потребителя.
-- Удаление кита или смена его границ — breaking для потребителей.
+- Изменение конвенции бизнес-метрик (`bizmetric`, `biz_*`).
+- Добавление новой зависимости или extra в `pyproject.toml`.
+- Удаление кита или изменение его публичных границ.
+- Любая правка, ослабляющая гейт (`Makefile`, `pyproject.toml`, `scripts/`, `.githooks/`, `.claude/settings.json`).
 
 ### Не делать
-- `:latest` в примерах и тестах: тег плавает, и тест перестаёт быть воспроизводимым.
-- `print()` / `logging.getLogger()` напрямую в production-коде: лог идёт только через
-  `logkit.Logger`, иначе теряет redact, request-/trace-id и OTel-sink.
-- Product-specific логика: pylibinfra — общая библиотека, доменное живёт в сервис-репо.
-- Клиент без таймаута — зависший вызов держит задачу. `datetime.now()`/`asyncio.sleep()`
-  в ките, чьё поведение зависит от времени, — только через `clockkit.Clock`, иначе это
-  поведение не проверить фейковыми часами.
+- Тег `:latest` у образов контейнеров в примерах и тестах.
+- Вызовы `print()` или `logging.getLogger()` напрямую в коде китов в обход `logkit.Logger`.
+- Продуктовую бизнес-логику конкретного сервиса внутри общей библиотеки.
+- Вызовы клиентов без таймаута, а также прямые `datetime.now()` / `asyncio.sleep()` там, где время контролируется через `clockkit.Clock`.
+- Обход git-хуков и гейта (`--no-verify`, подмена `core.hooksPath`, правка хуков).
 
 ## Forward-only
 
-Любой текст в репо описывает **только текущее состояние** — не «было/стало», без дат
-прошлого. История — в `git log` + Conventional Commits + аннотации тегов. Правило —
-`.claude/rules/forward-only.md`.
+Все тексты и комментарии в репозитории описывают только актуальное устройство без конструкций «было/стало» и исторических ремарок (`.claude/rules/forward-only.md`). История живёт в `git log` и аннотациях релизных тегов.

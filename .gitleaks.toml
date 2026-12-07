@@ -1,0 +1,13 @@
+title = "pylibinfra gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ложные срабатывания generic-api-key на идентификаторах MAX_KEY_LEN и I18nMiddleware, а также синтетический alg:none JWT seed в тесте"
+regexTarget = "secret"
+regexes = [
+  '''^le=MAX_KEY_LEN$''',
+  '''^I18nMiddleware$''',
+  '''^eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0\.eyJzdWIiOiJ4IiwiZXhwIjo5OTk5OTk5OTk5fQ\.$''',
+]

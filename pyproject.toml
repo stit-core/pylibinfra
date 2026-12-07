@@ -1,7 +1,7 @@
 [project]
 name = "pylibinfra"
-version = "1.0.0"
-description = "Инфраструктурные Python-kit'ы с observability из коробки"
+version = "1.0.1"
+description = "Инфраструктурные Python-киты с наблюдаемостью из коробки"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
@@ -46,7 +46,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# testkit шипится в пакете, но testcontainers/pytest нужны только консьюмерам,
+# testkit шипится в пакете, но testcontainers/pytest нужны только потребителям,
 # которые пишут интеграционные тесты: `uv add "pylibinfra[testkit]"`
 testkit = [
     "testcontainers>=4.14,<5",
@@ -55,8 +55,8 @@ testkit = [
 ]
 # tgbotkit шипится в пакете, но aiogram/aiogram_dialog/fluent нужны только тем,
 # кто строит Telegram-бота: `uv add "pylibinfra[tgbotkit]"` (паттерн testkit).
-# «framework ≠ продукт»: aiogram — это transport (как FastAPI у httpkit), небот-
-# консьюмеры его не тянут. dishka/redis/httpx/fastapi уже в core.
+# «framework ≠ продукт»: aiogram — это transport (как FastAPI у httpkit), остальные
+# потребители его не тянут. dishka/redis/httpx/fastapi уже в core.
 tgbotkit = [
     "aiogram>=3.28,<4",
     "aiogram-dialog>=2.6,<3",
@@ -64,7 +64,7 @@ tgbotkit = [
 ]
 # grpckit шипится в пакете, но grpcio нужен только тем, кто строит gRPC-сервис
 # (sidecar-инференс и т.п.): `uv add "pylibinfra[grpckit]"` (паттерн tgbotkit).
-# gRPC — нишевый transport (как aiogram у бота), HTTP-консьюмеры его не тянут.
+# gRPC — нишевый transport (как aiogram у бота), HTTP-потребители его не тянут.
 grpckit = [
     "grpcio>=1.68,<2",
     "grpcio-health-checking>=1.68,<2",

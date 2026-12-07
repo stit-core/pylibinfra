@@ -2,7 +2,7 @@
 # validation_alias китов ↔ документация.
 #   1. Каждый env-alias кита упомянут в его README.md или docs/*.md.
 #   2. Переменная из доков кита существует в коде (или в allow-list).
-#   3. Каждая переменная корневой таблицы § Per-concern endpoints — реальный alias.
+#   3. Каждая переменная корневой таблицы § Конфигурация и многохостовые подключения — реальный alias.
 #   4. Каждый endpoint-alias кита (*_URL, *_DSN, *_ENDPOINT, *_ADDR, *_TARGET)
 #      есть в корневой таблице.
 set -u
@@ -12,7 +12,7 @@ cd "$root" || exit 1
 
 readonly KITS_DIR=src/pylibinfra
 readonly ENDPOINT_RE='_(URL|DSN|ENDPOINT|ADDR|TARGET)$'
-readonly ROOT_TABLE_HEADING='## Per-concern endpoints'
+readonly ROOT_TABLE_HEADING='## Конфигурация и многохостовые подключения'
 
 tags_in() {
 	# validation_alias из non-test .py под каталогом $1; пусто — не ошибка.
@@ -73,14 +73,14 @@ fi
 
 ghost=$(comm -23 <(printf '%s\n' "$table") <(printf '%s\n' "$all_code") | tr '\n' ' ')
 if [ -n "$ghost" ]; then
-	echo "envdoc: README.md § Per-concern endpoints: переменной нет ни в одном ките: $ghost"
+	echo "envdoc: README.md § Конфигурация и многохостовые подключения: переменной нет ни в одном ките: $ghost"
 	status=1
 fi
 
 endpoints=$(tags_in "$KITS_DIR" | grep -E "$ENDPOINT_RE" | sort -u)
 absent=$(comm -23 <(printf '%s\n' "$endpoints") <(printf '%s\n' "$table") | tr '\n' ' ')
 if [ -n "$absent" ]; then
-	echo "envdoc: README.md § Per-concern endpoints: endpoint-переменная кита не в таблице: $absent"
+	echo "envdoc: README.md § Конфигурация и многохостовые подключения: endpoint-переменная кита не в таблице: $absent"
 	status=1
 fi
 

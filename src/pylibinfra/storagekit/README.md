@@ -397,6 +397,6 @@ async with start_minio() as minio:
 - **`Config` регистрирует потребитель.** Ни `StoragekitProvider`, ни
   `s3.S3Provider` не провайдят `Config` — добавьте свой `@provide` с
   `storagekit.new_config()`.
-- **Per-concern endpoint.** `STORAGE_S3_ENDPOINT` — отдельный «шов» топологии:
+- **Отдельный эндпоинт хранилища.** `STORAGE_S3_ENDPOINT` — отдельный «шов» топологии:
   storage можно развести на отдельный хост, не трогая код (корневой `README.md`
-  § Per-concern endpoints).
+  § Конфигурация и многохостовые подключения).
